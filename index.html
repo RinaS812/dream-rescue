@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>꿈나라 구조대</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+html,body{margin:0;height:100%}body{background:linear-gradient(#1c2a6b,#4059cc 70%,#8580eb) fixed;color:#fff;font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+#lock{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;text-align:center}
+.moon{width:110px;height:110px;border-radius:50%;box-shadow:inset 30px -18px 0 0 #FFD257;transform:rotate(-10deg)}
+h1{font-weight:400;font-size:44px;margin:0}p{margin:0;font-size:18px;opacity:.9;min-height:1.5em}
+form{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}input,button{font:inherit;font-size:20px;border:0;border-radius:99px;padding:14px 24px}
+input{width:240px;box-sizing:border-box;text-align:center;color:#2B3347}button{background:#FFC72B;color:#2B3347;cursor:pointer}button:disabled{opacity:.6}
+</style></head><body>
+<form id="lock"><div class="moon"></div><h1>꿈나라 구조대</h1><label for="pw">접속 비밀번호를 입력해 주세요</label>
+<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><input id="pw" type="password" autocomplete="off" autocapitalize="off" required autofocus><button id="ok">들어가기</button></div><p id="msg" role="status"></p></form>
+<script>
+{const q=i=>document.getElementById(i),msg=t=>q('msg').textContent=t;let data;
+async function load(){if(data)return data;const r=await fetch('app.bin');if(!r.ok)throw 0;const n=11404947,rd=r.body.getReader(),out=new Uint8Array(n);let p=0;for(;;){const {done,value}=await rd.read();if(done)break;out.set(value,p);p+=value.length;msg(`불러오는 중 ${Math.round(p/n*100)}%`)}return data=out}
+async function open(pw){const d=await load();msg('여는 중');const s=crypto.subtle,base=await s.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+const key=await s.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:d.subarray(0,16),iterations:600000},base,{name:'AES-GCM',length:256},false,['decrypt']);
+const b=new Uint8Array(await s.decrypt({name:'AES-GCM',iv:d.subarray(16,28)},key,d.subarray(28)));
+const h=new DataView(b.buffer).getUint32(0,true),m=JSON.parse(new TextDecoder().decode(b.subarray(4,4+h)));
+window.FILES={};for(const [k,[o,l,t]] of Object.entries(m.files))FILES[k]=URL.createObjectURL(new Blob([b.subarray(4+h+o,4+h+o+l)],{type:t}));window.DATA=m.data;
+document.body.innerHTML='<div id="stage"></div><div id="turn">휴대폰을 가로로 돌리면 크게 보여요</div>';const c=document.createElement('style');c.textContent=m.css;document.head.append(c);const j=document.createElement('script');j.textContent=m.js;document.body.append(j)}
+q('lock').onsubmit=async e=>{e.preventDefault();q('ok').disabled=true;try{await open(q('pw').value.trim())}catch(x){msg(x&&x.name==='OperationError'?'비밀번호가 맞지 않아요':'불러오지 못했어요. 잠시 뒤 다시 해주세요');q('ok').disabled=false}}}
+</script></body></html>
